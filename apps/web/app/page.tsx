@@ -30,6 +30,7 @@ export default function Landing() {
           </p>
         </div>
       </section>
+      <footer>Made by <a href="https://github.com/praroopx">Praroop Anand</a></footer>
     </main>
   );
 }

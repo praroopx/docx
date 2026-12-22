@@ -128,6 +128,15 @@ button:disabled{cursor:default;opacity:.45}
 .landing section>div>p{font-size:18px;line-height:1.6;color:var(--ink-2);margin:22px 0 30px;max-width:44ch}
 .sample{background:var(--side);border-radius:18px;padding:44px 40px;font-size:18px;line-height:2}
 .sample strong{font-size:25px;letter-spacing:-.02em;font-weight:650}.landing .sample p{color:var(--ink);margin:14px 0 0;line-height:2}
+.landing footer{color:var(--ink-2);text-align:center;padding-bottom:12px}.landing footer a{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+/* The page settles in, then Lena's selection is drawn across the line and her cursor lands at its end. */
+.landing section>div>*,.sample,.landing footer{animation:rise .6s var(--ease) both}
+.landing section>div>p{animation-delay:.08s}.landing section>div>.btn{animation-delay:.16s}.landing .sample{animation-delay:.24s}.landing footer{animation-delay:.4s}
+.landing .sample>*{animation:none}
+.sample .sel{background:linear-gradient(color-mix(in srgb,var(--c) 18%,transparent) 0 0) no-repeat;animation:select 1s .9s var(--ease) both}
+.sample p .caret{animation:arrive .3s .7s var(--ease) both}.sample .sel+.caret{animation-delay:1.8s}
+@keyframes select{from{background-size:0 100%}to{background-size:100% 100%}}
+@keyframes arrive{from{opacity:0}}
 .login{width:100%;max-width:392px;margin:0 auto;padding:9vh 20px 40px}
 .login h1{font-size:28px;letter-spacing:-.025em;font-weight:650;margin:34px 0 22px}
 .login form{display:grid;gap:16px;margin-bottom:18px}.login label{display:grid;gap:6px;font-weight:500}.login small{color:var(--ink-2);font-weight:400}
