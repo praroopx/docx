@@ -17,7 +17,7 @@ TypeScript everywhere, with Bun as the runtime and package manager.
 
 | Part | Choice | Hosted on |
 |---|---|---|
-| Web app | Next.js, Tiptap editor | Vercel, `docx-omega.vercel.app` |
+| Web app | Next.js, Tiptap editor | Vercel, `docx.praroop.site` |
 | API and real-time server | `Bun.serve` with Hocuspocus | Render |
 | Data | Postgres | Neon |
 | Keep-awake job | GitHub Actions schedule | GitHub |
