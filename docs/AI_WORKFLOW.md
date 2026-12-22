@@ -27,7 +27,7 @@ The code looked right in each of these cases. Running it showed otherwise.
 - **Neon refused to connect.** All tests passed on the embedded database, then failed on real Neon, because Bun's Postgres client rejects Neon's login handshake. We switched to the `pg` driver and ran the database tests on Neon before deploying.
 - **The toolbar covered the Share panel.** Found in a screenshot.
 - **Demo login could fail just after a deploy.** The server accepted visitors before the demo accounts existed. Found by running the production container.
-- **A clean install failed its type check.** A package relied on a tool installed elsewhere. Found by installing from a fresh copy.
+- **The README commands failed on a clean install.** `bun run dev` started nothing, and the type check relied on a tool installed elsewhere. Found by following the README in an empty container.
 
 ## How correctness was checked
 
