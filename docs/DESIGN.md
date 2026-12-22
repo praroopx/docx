@@ -9,7 +9,7 @@ Status: approved 22 Dec 2026, updated as built. Read [PRD.md](PRD.md) first.
 3. **Import that keeps formatting.** Files become normal editable documents, not attachments.
 4. **A quick review.** One-click demo accounts, and a local setup that needs only Bun.
 
-Comments and version history were left out to keep those four solid.
+Comments and a bin for deleted documents were added last, once those four worked. Version history was left out.
 
 ## Stack
 
@@ -53,8 +53,9 @@ flowchart LR
 | Table | Columns |
 |---|---|
 | `users` | `id`, `email` (unique), `name`, `color`, `password_hash` |
-| `documents` | `id`, `owner_id`, `title`, `ydoc` (binary Yjs state), `created_at`, `updated_at` |
+| `documents` | `id`, `owner_id`, `title`, `ydoc` (binary Yjs state), `created_at`, `updated_at`, `deleted_at` (set while in the bin) |
 | `document_shares` | `document_id`, `user_id`, `role` (`viewer` or `editor`), primary key on both ids |
+| `comments` | `id`, `document_id`, `author_id`, `body`, `quote` (the text it is about), `resolved`, `created_at` |
 
 The Yjs state is the only copy of the content, so formatting is not converted on each save. The owner lives on the document, not in shares, so a document always has exactly one owner.
 
@@ -66,7 +67,9 @@ One function, `getRole(userId, documentId)`, returns `owner`, `editor`, `viewer`
 |---|---|---|---|---|
 | Read | yes | yes | yes | 404 |
 | Edit and rename | yes | yes | no | 404 |
-| Manage sharing and delete | yes | no | no | 404 |
+| Read comments | yes | yes | yes | 404 |
+| Write and resolve comments | yes | yes | no | 404 |
+| Manage sharing, delete and restore | yes | no | no | 404 |
 
 People without access get 404, so they cannot tell that a document exists.
 
@@ -78,7 +81,10 @@ People without access get 404, so they cannot tell that a document exists.
 | `POST /api/session`, `DELETE /api/session` | Log in, log out |
 | `GET /api/docs`, `POST /api/docs` | List owned and shared, create |
 | `POST /api/docs/import` | File to new document |
-| `GET`, `PATCH`, `DELETE /api/docs/:id` | Details with your role, rename, delete |
+| `GET`, `PATCH`, `DELETE /api/docs/:id` | Details with your role, rename, move to the bin |
+| `GET /api/bin`, `POST /api/bin/:id/restore`, `DELETE /api/bin/:id` | Your deleted documents, restore, delete forever |
+| `GET`, `POST /api/docs/:id/comments` | List, add |
+| `PATCH`, `DELETE /api/docs/:id/comments/:commentId` | Resolve or reopen, delete |
 | `GET`, `PUT /api/docs/:id/shares` | List, add or change role |
 | `DELETE /api/docs/:id/shares/:userId` | Remove |
 | `POST /api/docs/:id/ticket` | One-minute token for the WebSocket |
@@ -91,6 +97,10 @@ Errors are always `{ "error": "message a person can read" }` with the right stat
 **Passwords and sessions.** Passwords are hashed with argon2id. A login returns a 7-day JWT in an HTTP-only, SameSite cookie, so page scripts cannot read it. Ten wrong passwords for one email pause that login for 15 minutes. A JWT cannot be cancelled early, so logging out clears the cookie but would not stop a stolen copy. A sessions table would fix that.
 
 **Sign-in across two hosts.** The browser calls `/api` on the Vercel domain and Vercel forwards it to Render, so the session cookie stays on one domain. A WebSocket goes directly to Render and does not get that cookie, so the page first asks for a one-minute signed ticket and sends it when connecting. The server also checks the page's origin.
+
+**Comments.** They live in their own table, not in the Yjs document, so a comment can never change the text. The editor finds the quoted words and marks them on screen. When a comment changes, the server tells everyone with the document open, and their browsers reload the list.
+
+**Deleting.** The document gets a `deleted_at` date, and `getRole` ignores documents that have one. That closes every route and live connection at once, while the content, shares and comments stay ready for a restore.
 
 **Opening a document.** The server verifies the ticket, looks up the role again, loads the Yjs state and marks viewers read-only. A viewer's edits are rejected by the server even if the browser is tampered with.
 

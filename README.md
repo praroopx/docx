@@ -44,26 +44,28 @@ Settings for production are listed in `apps/server/.env.example` and `apps/web/.
 ## What works
 
 - Accounts: sign up, log in, log out
-- Documents: create, rename, edit, reopen, delete. Bold, italic, underline, headings, lists, code, undo and redo
+- Documents: create, rename, edit, reopen. Deleting moves a document to a bin, where the owner can restore it or delete it forever. Bold, italic, underline, headings, lists, code, undo and redo
 - Live editing with named cursors, and offline edits that sync after reconnecting
 - Import of `.txt`, `.md`, `.docx` and `.pdf`, up to 2 MB
 - Save as PDF, through the browser's print window
 - Keyboard shortcuts, Markdown typing (`# `, `- `, `1. `) and a formatting bar on right-click
+- Comments on selected text or the whole document, live for everyone, with resolve and reopen. Viewers can read them but not write
 - Sharing by email as Viewer or Editor, enforced by the server and applied to open documents at once
 
 ## Limits
 
 - Pictures in imported Word files are dropped, and tables become plain paragraphs
 - A PDF stores positions, not structure, so headings, lists and paragraphs are worked out from the layout. Bold and italics are lost, tables become plain text, and scanned PDFs are refused
-- Deleting a document is permanent. The two sample documents cannot be deleted, because visitors share the demo accounts
+- Comments have no replies. A comment marks the first place its quoted words appear, so a repeated phrase can be marked in the wrong place
+- Documents stay in the bin until the owner deletes them forever. The two sample documents cannot be deleted, because visitors share the demo accounts
 - People you share with need an account first, and get no email about it
 - Phones can read and edit, but the layout is designed for a laptop
 - The server runs as a single instance, because open documents are held in memory
 
 ## Next 2 to 4 hours
 
-1. A bin, so a deleted document can be restored
-2. Version history, using the saved Yjs state
+1. Version history, using the saved Yjs state
+2. Replies to comments, and comment positions stored in Yjs
 3. An email when someone shares a document with you
 4. Browser tests of the two-person flow in CI
 

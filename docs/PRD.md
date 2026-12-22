@@ -42,11 +42,10 @@ Real-time editing and the Viewer/Editor roles go beyond the required scope. We c
 | Cut | Why |
 |---|---|
 | Google login, email verification, password reset | Needs an email service and shows little about the product |
-| Comments, suggestions, version history | Each one is a product of its own |
+| Suggestions, version history | Each one is a product of its own. Comments were cut at first, then added once the core worked |
 | Public links | Sharing by person covers the brief |
 | Tables, images, page layout | Would spread the editor thin. Images in an imported `.docx` are dropped, and the UI says so |
 | Phone editing | Pages must be readable on a phone, but editing is designed for desktop |
-| Deleting documents | Not in the brief. First thing to add next |
 
 ## Main flow, also the video script
 
