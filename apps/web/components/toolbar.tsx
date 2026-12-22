@@ -24,7 +24,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
   const chain = () => editor.chain().focus();
 
   return (
-    <div className="tools" role="toolbar" aria-label="Formatting">
+    <div className="tools-row"><div className="tools" role="toolbar" aria-label="Formatting">
       <label className="style">
         <select
           aria-label="Text style" value={now.level}
@@ -51,6 +51,6 @@ export function Toolbar({ editor }: { editor: Editor }) {
       <i />
       {button(Undo2, "Undo", () => chain().undo().run(), { disabled: !now.canUndo })}
       {button(Redo2, "Redo", () => chain().redo().run(), { disabled: !now.canRedo })}
-    </div>
+    </div></div>
   );
 }
