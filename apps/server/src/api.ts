@@ -214,7 +214,9 @@ export function createApi({ store, auth, realtime, webOrigins }: { store: Store;
 }
 
 async function readBody(request: Request): Promise<Record<string, unknown>> {
-  const body = await request.json().catch(() => null);
+  // Postgres cannot store a zero character in text, and nobody can see one, so it is left out.
+  const clean = (_: string, value: unknown) => (typeof value === "string" ? value.replaceAll("\0", "") : value);
+  const body: unknown = await request.text().then((raw) => JSON.parse(raw, clean)).catch(() => null);
   if (typeof body !== "object" || body === null) throw new HttpError(400, "We could not read that request.");
   return body as Record<string, unknown>;
 }

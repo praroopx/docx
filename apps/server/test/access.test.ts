@@ -107,6 +107,14 @@ test("bad ids, titles and share targets give clear errors", async () => {
   expect((await owner.send("PUT", `/api/docs/${id}/shares`, { email: "ghost@test.dev", role: "editor" })).status).toBe(404);
   expect((await owner.send("PUT", `/api/docs/${id}/shares`, { email: "olga@test.dev", role: "editor" })).status).toBe(422);
   expect((await owner.send("PUT", `/api/docs/${id}/shares`, { email: "eli@test.dev", role: "owner" })).status).toBe(422);
+
+  // Postgres cannot store a zero character, so it is left out. The same six characters typed as text stay.
+  expect((await owner.send("PATCH", `/api/docs/${id}`, { title: "Pl\0an \\u0000" })).data).toEqual({ title: "Plan \\u0000" });
+  expect((await owner.send("PATCH", `/api/docs/${id}`, { title: "\0" })).status).toBe(422);
+  const [comment] = (await owner.send("POST", `/api/docs/${id}/comments`, { body: "o\0k", quote: "a\0b" })).data;
+  expect(comment).toMatchObject({ body: "ok", quote: "ab" });
+  await owner.send("DELETE", `/api/docs/${id}/comments/${comment.id}`);
+  expect((await owner.send("PUT", `/api/docs/${id}/shares`, { email: "gh\0ost@test.dev", role: "editor" })).status).toBe(404);
 });
 
 test("login checks the password, limits guessing and never returns the hash", async () => {
