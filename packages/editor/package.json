@@ -1,0 +1,17 @@
+{
+  "name": "@docx/editor",
+  "private": true,
+  "type": "module",
+  "main": "index.ts",
+  "types": "index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: docx-server
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /health
+    envVars:
+      - key: WEB_ORIGIN
+        value: https://docx.praroop.site
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

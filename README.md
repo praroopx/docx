@@ -1,0 +1,73 @@
+# Docx
+
+A small collaborative document editor. Write or import a document, share it as Viewer or Editor, and edit together live.
+
+**Live:** https://docx.praroop.site
+
+## Try it in 3 minutes
+
+| Person | Email | Password |
+|---|---|---|
+| Maya | maya@example.com | docx-demo-2026 |
+| Arjun | arjun@example.com | docx-demo-2026 |
+| Lena | lena@example.com | docx-demo-2026 |
+
+The login page has one-click buttons for all three. You can also create your own account.
+
+1. Log in as **Maya** and open "Support handover plan". Maya owns it, Arjun can edit, Lena can only read.
+2. In a **second browser profile or a private window**, log in as **Arjun** and open the same document.
+3. Type in both. Edits and named cursors appear live.
+4. As Maya, press **Share** and change Arjun to **Viewer**. Arjun's editor becomes read-only without a refresh.
+5. Drop a `.txt`, `.md` or `.docx` file on the home screen.
+
+The server is on a free plan. If nobody has used it for a while, the first load can take about a minute. The demo accounts are shared, so you may see other people's test documents.
+
+## Run it locally
+
+You need [Bun](https://bun.sh) 1.4 or newer, and nothing else. Without a `DATABASE_URL`, the server uses an embedded Postgres stored in `apps/server/.data`.
+
+```bash
+bun install
+bun run dev
+```
+
+Open http://localhost:3000. The demo accounts are created on first start.
+
+```bash
+bun run test
+bun run typecheck
+```
+
+Settings for production are listed in `apps/server/.env.example` and `apps/web/.env.example`.
+
+## What works
+
+- Accounts: sign up, log in, log out
+- Documents: create, rename, edit, reopen. Bold, italic, underline, headings, lists, undo and redo
+- Live editing with named cursors, and offline edits that sync after reconnecting
+- Import of `.txt`, `.md` and `.docx`, up to 2 MB
+- Sharing by email as Viewer or Editor, enforced by the server and applied to open documents at once
+
+## Limits
+
+- Pictures in imported Word files are dropped, and tables become plain paragraphs
+- Documents cannot be deleted yet
+- People you share with need an account first, and get no email about it
+- Phones can read and edit, but the layout is designed for a laptop
+- The server runs as a single instance, because open documents are held in memory
+
+## Next 2 to 4 hours
+
+1. Delete a document, with undo
+2. Version history, using the saved Yjs state
+3. An email when someone shares a document with you
+4. Browser tests of the two-person flow in CI
+
+## Layout
+
+| Folder | What it holds |
+|---|---|
+| `apps/web` | Next.js app |
+| `apps/server` | API, real-time server and tests |
+| `packages/editor` | The document schema and types shared by both |
+| `docs` | [Product requirements](docs/PRD.md), [architecture](docs/DESIGN.md), [UX](docs/UX.md) |
