@@ -2,7 +2,7 @@
 
 A small collaborative document editor. Write or import a document, share it as Viewer or Editor, and edit together live.
 
-**Live:** https://docx.praroop.site
+**Live:** https://docx-omega.vercel.app
 
 ## Try it in 3 minutes
 

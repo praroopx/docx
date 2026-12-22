@@ -33,6 +33,6 @@ The code looked right in each of these cases. Running it showed otherwise.
 ## How correctness was checked
 
 - **21 automated tests** cover access for every role, two people typing at once, a viewer's edits being refused, removal and deletion while a document is open, saving across a restart, and good and bad imports.
-- **Two users in separate browser sessions:** live edits, cursors, rename, role change, removal, and editing while the server was down.
+- **Two users in separate browser sessions:** live edits, cursors, rename, role change, removal, and editing while the server was down. Live edits, role change and deletion were checked again on the deployed site.
 - **A PDF round trip:** a document saved as PDF and imported again kept its headings, lists and paragraphs.
 - **Type checks and a production build** from a clean copy.
