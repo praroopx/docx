@@ -20,7 +20,7 @@ The login page has one-click buttons for all three. You can also create your own
 4. As Maya, press **Share** and change Arjun to **Viewer**. Arjun's editor becomes read-only without a refresh.
 5. Drop a `.txt`, `.md` or `.docx` file on the home screen.
 
-The server is on a free plan. If nobody has used it for a while, the first load can take about a minute. The demo accounts are shared, so you may see other people's test documents.
+The server is on a free plan. A scheduled job tries to keep it awake, but if it has gone to sleep the first load can take about a minute. The demo accounts are shared, so you may see other people's test documents.
 
 ## Run it locally
 
@@ -70,4 +70,4 @@ Settings for production are listed in `apps/server/.env.example` and `apps/web/.
 | `apps/web` | Next.js app |
 | `apps/server` | API, real-time server and tests |
 | `packages/editor` | The document schema and types shared by both |
-| `docs` | [Product requirements](docs/PRD.md), [architecture](docs/DESIGN.md), [UX](docs/UX.md) |
+| `docs` | [Product requirements](docs/PRD.md), [architecture](docs/DESIGN.md), [UX](docs/UX.md), [AI workflow](docs/AI_WORKFLOW.md) |

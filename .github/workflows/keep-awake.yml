@@ -1,0 +1,13 @@
+name: Keep awake
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # The free server sleeps after 15 quiet minutes and takes about a minute to wake.
+      - run: curl --fail --silent --show-error --max-time 60 --retry 2 --retry-all-errors https://docx-server-2awi.onrender.com/health

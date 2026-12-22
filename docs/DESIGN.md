@@ -2,6 +2,15 @@
 
 Status: approved 22 Dec 2026, updated as built. Read [PRD.md](PRD.md) first.
 
+## What I prioritised
+
+1. **Live editing that never loses text.** It is the reason to use a shared editor, so it got the most time and tests.
+2. **Sharing the server enforces.** Hiding a button is not access control. Every request and every connection is checked, and a changed role applies to documents already open.
+3. **Import that keeps formatting.** Files become normal editable documents, not attachments.
+4. **A quick review.** One-click demo accounts, and a local setup that needs only Bun.
+
+Comments, version history, export and deleting documents were left out to keep those four solid.
+
 ## Stack
 
 TypeScript everywhere, with Bun as the runtime and package manager.
@@ -26,7 +35,7 @@ flowchart LR
 
 | Option | For | Against |
 |---|---|---|
-| **A. Yjs over WebSocket to one Bun server (recommended)** | The server checks every connection, saves every change and can remove someone at once | Needs a server that stays running |
+| **A. Yjs over WebSocket to one Bun server (chosen)** | The server checks every connection, saves every change and can remove someone at once | Needs a server that stays running |
 | B. A plus WebRTC between browsers | Edits can travel directly between two people | See below |
 | C. Autosave over HTTP with a conflict warning | Simplest | Not real-time |
 
@@ -87,7 +96,7 @@ Errors are always `{ "error": "message a person can read" }` with the right stat
 
 **Saving.** Edits are written to Postgres 2 seconds after typing stops, and at least every 10 seconds. The server also saves before a normal shutdown. "Synced" means the server has the edit, not that Postgres does. After a crash, any open browser sends its missing edits again when it reconnects. Text is lost only if the server crashes and every tab closes within that window.
 
-**Changing access.** A share change closes that document's connections. Each browser asks for a new ticket, so the new role applies and a removed person sees "You no longer have access".
+**Changing access.** A share change closes that person's open connections and nobody else's. Their browser asks for a new ticket, so the new role applies, and a removed person sees "You do not have access to this document".
 
 **Import.** The server checks extension, size and content. Mammoth converts `.docx` to HTML and Marked converts Markdown. The HTML is then parsed into the editor's own schema, which drops scripts and unsupported markup. The result is stored as Yjs state.
 
@@ -103,11 +112,11 @@ See [UX.md](UX.md) and the mockups in `docs/mockup/`.
 
 ```
 apps/web       Next.js app
-apps/server    Bun API, real-time server, cron script, tests
+apps/server    Bun API, real-time server, tests
 packages/editor  Tiptap schema used by both, so import and editing cannot drift apart
 ```
 
-Local runs and tests use PGlite, an embedded Postgres, so reviewers need only Bun.
+Local runs and tests use PGlite, an embedded Postgres, so reviewers need only Bun. Setting `TEST_DATABASE_URL` runs the same tests against an empty real Postgres.
 
 ## Tests
 
