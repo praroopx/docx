@@ -5,12 +5,12 @@ import type { Db } from "./db.ts";
 import { createRealtime } from "./realtime.ts";
 import { createStore } from "./store.ts";
 
-type Options = { db: Db; port: number; jwtSecret: string; webOrigin: string };
+type Options = { db: Db; port: number; jwtSecret: string; webOrigins: string[] };
 type Client = ReturnType<ReturnType<typeof createRealtime>["hocuspocus"]["handleConnection"]>;
 
-export function startServer({ db, port, jwtSecret, webOrigin }: Options) {
+export function startServer({ db, port, jwtSecret, webOrigins }: Options) {
   const store = createStore(db);
-  const auth = createAuth(jwtSecret, webOrigin.startsWith("https:"));
+  const auth = createAuth(jwtSecret, webOrigins[0]!.startsWith("https:"));
   const realtime = createRealtime(store, auth);
   const { hocuspocus } = realtime;
 
@@ -40,12 +40,12 @@ export function startServer({ db, port, jwtSecret, webOrigin }: Options) {
   const server = Bun.serve({
     port,
     maxRequestBodySize: 4 * 1024 * 1024,
-    routes: createApi({ store, auth, realtime, webOrigin }),
+    routes: createApi({ store, auth, realtime, webOrigins }),
     websocket: { ...ws.websocket, maxPayloadLength: 4 * 1024 * 1024 } as Bun.WebSocketHandler<never>,
     fetch(request, bun) {
       const url = new URL(request.url);
       if (url.pathname === "/collab" && request.headers.get("upgrade") === "websocket") {
-        if (request.headers.get("origin") !== webOrigin) return new Response("Forbidden", { status: 403 });
+        if (!webOrigins.includes(request.headers.get("origin") ?? "")) return new Response("Forbidden", { status: 403 });
         return ws.handleUpgrade(request, bun as never) as Promise<Response>;
       }
       return Response.json({ error: "Not found" }, { status: 404 });

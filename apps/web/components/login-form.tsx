@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { api, messageOf } from "@/lib/api";
+import { WakeServer } from "./wake-server";
 
 // Public on purpose: these accounts exist so reviewers can try sharing without signing up.
 const DEMO_PASSWORD = "docx-demo-2026";
@@ -17,16 +18,21 @@ export function LoginForm({ startWithSignUp }: { startWithSignUp: boolean }) {
   const [signUp, setSignUp] = useState(startWithSignUp);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   async function enter(path: string, body: object) {
     setBusy(true);
     setError("");
+    const timer = setTimeout(() => setSlow(true), 4000);
     try {
       await api("POST", path, body);
       router.push("/docs");
     } catch (e) {
       setError(messageOf(e));
       setBusy(false);
+    } finally {
+      clearTimeout(timer);
+      setSlow(false);
     }
   }
 
@@ -37,6 +43,7 @@ export function LoginForm({ startWithSignUp }: { startWithSignUp: boolean }) {
 
   return (
     <main className="login">
+      <WakeServer />
       <Link className="brand" href="/">Docx</Link>
       <h1>{signUp ? "Create your account" : "Log in"}</h1>
       <form onSubmit={submit}>
@@ -62,6 +69,7 @@ export function LoginForm({ startWithSignUp }: { startWithSignUp: boolean }) {
         {signUp ? "Already have an account?" : "New here?"}{" "}
         <button className="link" onClick={() => { setSignUp(!signUp); setError(""); }}>{signUp ? "Log in" : "Create an account"}</button>
       </p>
+      <p role="status">{slow && "The server is waking up. This can take up to a minute."}</p>
       <section className="demo">
         <h2>Just looking? Use a demo account</h2>
         <div>

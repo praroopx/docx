@@ -4,7 +4,7 @@ import { startServer } from "../src/server.ts";
 import * as Y from "yjs";
 
 export const ORIGIN = "http://localhost:3000";
-export const start = (db: Db) => startServer({ db, port: 0, jwtSecret: "test-secret-that-is-long-enough-1234", webOrigin: ORIGIN });
+export const start = (db: Db) => startServer({ db, port: 0, jwtSecret: "test-secret-that-is-long-enough-1234", webOrigins: [ORIGIN] });
 /** Embedded Postgres, or an empty real one when TEST_DATABASE_URL is set. */
 export const memoryDb = () => openDb(process.env.TEST_DATABASE_URL);
 

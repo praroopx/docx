@@ -4,7 +4,7 @@ import { seed } from "./seed.ts";
 import { startServer } from "./server.ts";
 import { createStore } from "./store.ts";
 
-const { DATABASE_URL, JWT_SECRET, NODE_ENV, PORT, WEB_ORIGIN } = process.env;
+const { DATABASE_URL, EXTRA_WEB_ORIGINS, JWT_SECRET, NODE_ENV, PORT, WEB_ORIGIN } = process.env;
 if (NODE_ENV === "production" && !(DATABASE_URL && JWT_SECRET && WEB_ORIGIN)) {
   throw new Error("DATABASE_URL, JWT_SECRET and WEB_ORIGIN must be set in production");
 }
@@ -17,7 +17,7 @@ const server = startServer({
   db,
   port: Number(PORT ?? 4000),
   jwtSecret: JWT_SECRET ?? "local-development-secret-not-for-production",
-  webOrigin: WEB_ORIGIN ?? "http://localhost:3000",
+  webOrigins: [WEB_ORIGIN ?? "http://localhost:3000", ...(EXTRA_WEB_ORIGINS?.split(",") ?? [])],
 });
 console.log(`Server ready on port ${server.port}`);
 

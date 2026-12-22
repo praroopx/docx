@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WakeServer } from "@/components/wake-server";
 
 const tag = (name: string, color: string) => (
   <span className="caret still" style={{ "--c": color } as React.CSSProperties}>
@@ -9,6 +10,7 @@ const tag = (name: string, color: string) => (
 export default function Landing() {
   return (
     <main className="landing">
+      <WakeServer />
       <header>
         <span className="brand">Docx</span>
         <Link className="btn quiet" href="/login">Log in</Link>

@@ -8,5 +8,7 @@ RUN bun install --frozen-lockfile --production --filter @docx/server
 COPY packages/editor packages/editor
 COPY apps/server/src apps/server/src
 ENV NODE_ENV=production
+# The web app is also served on its Vercel address.
+ENV EXTRA_WEB_ORIGINS=https://docx-omega.vercel.app
 USER bun
 CMD ["bun", "apps/server/src/index.ts"]

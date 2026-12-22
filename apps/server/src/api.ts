@@ -17,13 +17,13 @@ const NOT_FOUND = "We could not find that document, or you do not have access to
 // Checked when the email is unknown, so a wrong email takes as long as a wrong password.
 const DUMMY_HASH = Bun.password.hashSync("not-a-real-password");
 
-export function createApi({ store, auth, realtime, webOrigin }: { store: Store; auth: Auth; realtime: Realtime; webOrigin: string }) {
+export function createApi({ store, auth, realtime, webOrigins }: { store: Store; auth: Auth; realtime: Realtime; webOrigins: string[] }) {
   const limiter = createLimiter();
 
   const handle = (handler: Handler) => async (request: Request & { params?: Params }) => {
     try {
       const origin = request.headers.get("origin");
-      if (request.method !== "GET" && origin && origin !== webOrigin) throw new HttpError(403, "This request came from another site.");
+      if (request.method !== "GET" && origin && !webOrigins.includes(origin)) throw new HttpError(403, "This request came from another site.");
       return await handler(request, request.params ?? {});
     } catch (error) {
       if (error instanceof HttpError) return Response.json({ error: error.message }, { status: error.status });
@@ -55,6 +55,7 @@ export function createApi({ store, auth, realtime, webOrigin }: { store: Store; 
   return {
     // Does not touch the database: hosts call this every few seconds, which would stop Neon from ever sleeping.
     "/health": { GET: () => Response.json({ ok: true }) },
+    "/api/health": { GET: () => Response.json({ ok: true }) },
 
     "/api/signup": {
       POST: handle(async (request) => {
