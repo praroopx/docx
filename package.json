@@ -7,7 +7,7 @@
     "dev": "bun run --parallel dev:server dev:web",
     "dev:server": "bun --cwd apps/server run dev",
     "dev:web": "bun --cwd apps/web run dev",
-    "test": "bun --cwd apps/server test",
+    "test": "cd apps/server && bun test",
     "typecheck": "bun run --filter '*' typecheck"
   }
 }
