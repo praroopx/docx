@@ -20,7 +20,7 @@ export function DocMenu({ id, title, isOwner }: { id: string; title: string; isO
       await api("DELETE", `/docs/${id}`);
       router.replace("/docs");
       await refresh();
-      notify(`"${title}" was deleted.`);
+      notify(`"${title}" is in your bin, at the end of this page.`);
     } catch (error) {
       confirm.current?.close();
       notify(messageOf(error));
@@ -34,15 +34,15 @@ export function DocMenu({ id, title, isOwner }: { id: string; title: string; isO
       <div ref={menu} id="doc-menu" className="menu" popover="auto">
         <button onClick={pick(() => window.print())}><FileDown />Save as PDF</button>
         <button onClick={pick(showShortcuts)}><Keyboard />Keyboard shortcuts</button>
-        {isOwner && <button className="danger" onClick={pick(() => confirm.current?.showModal())}><Trash2 />Delete document</button>}
+        {isOwner && <button className="danger" onClick={pick(() => confirm.current?.showModal())}><Trash2 />Move to bin</button>}
       </div>
       {isOwner && (
         <dialog ref={confirm} className="sheet" aria-labelledby="delete-title">
-          <h3 id="delete-title">Delete this document?</h3>
-          <p>&ldquo;{title}&rdquo; will be removed for you and everyone it is shared with. This cannot be undone.</p>
+          <h3 id="delete-title">Move this document to the bin?</h3>
+          <p>&ldquo;{title}&rdquo; leaves your documents, and people you shared it with lose access. You can restore it from the bin.</p>
           <div className="row">
             <button className="btn quiet" autoFocus onClick={() => confirm.current?.close()}>Keep it</button>
-            <button className="btn primary danger" onClick={remove} disabled={busy}>Delete</button>
+            <button className="btn primary danger" onClick={remove} disabled={busy}>Move to bin</button>
           </div>
         </dialog>
       )}

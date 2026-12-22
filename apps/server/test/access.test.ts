@@ -43,6 +43,51 @@ test("only the owner can delete a document, and it is gone for everyone", async 
   expect((await owner.send("GET", `/api/docs/${id}`)).status).toBe(404);
 });
 
+test("a deleted document waits in the owner's bin, and comes back with its shares and comments", async () => {
+  const { id } = (await owner.send("POST", "/api/docs")).data;
+  await owner.send("PUT", `/api/docs/${id}/shares`, { email: "eli@test.dev", role: "editor" });
+  await editor.send("POST", `/api/docs/${id}/comments`, { body: "Keep me" });
+  expect((await owner.send("DELETE", `/api/bin/${id}`)).status).toBe(404);
+  await owner.send("DELETE", `/api/docs/${id}`);
+  expect((await owner.send("GET", "/api/bin")).data.map((doc: { id: string }) => doc.id)).toContain(id);
+  expect((await editor.send("GET", "/api/bin")).data).toEqual([]);
+  expect((await editor.send("GET", `/api/docs/${id}/comments`)).status).toBe(404);
+  expect((await editor.send("POST", `/api/bin/${id}/restore`)).status).toBe(404);
+  expect((await editor.send("DELETE", `/api/bin/${id}`)).status).toBe(404);
+
+  expect((await owner.send("POST", `/api/bin/${id}/restore`)).status).toBe(204);
+  expect((await editor.send("GET", `/api/docs/${id}`)).data.role).toBe("editor");
+  expect((await owner.send("GET", `/api/docs/${id}/comments`)).data).toMatchObject([{ body: "Keep me" }]);
+
+  await owner.send("DELETE", `/api/docs/${id}`);
+  expect((await owner.send("DELETE", `/api/bin/${id}`)).status).toBe(204);
+  expect((await owner.send("POST", `/api/bin/${id}/restore`)).status).toBe(404);
+  expect((await owner.send("DELETE", "/api/bin/not-an-id")).status).toBe(404);
+});
+
+test("comments follow the document's roles", async () => {
+  const path = `/api/docs/${id}/comments`;
+  const added = await editor.send("POST", path, { body: " Is this right? ", quote: "the plan" });
+  expect(added.status).toBe(201);
+  expect(added.data).toMatchObject([{ body: "Is this right?", quote: "the plan", resolved: false, author: { name: "eli" } }]);
+  const one = `${path}/${added.data[0].id}`;
+
+  expect((await viewer.send("GET", path)).data).toHaveLength(1);
+  expect((await viewer.send("POST", path, { body: "Hi" })).status).toBe(403);
+  expect((await viewer.send("PATCH", one, { resolved: true })).status).toBe(403);
+  expect((await viewer.send("DELETE", one)).status).toBe(403);
+  for (const [method, target] of [["GET", path], ["POST", path], ["PATCH", one], ["DELETE", one]] as const) {
+    expect((await stranger.send(method, target, method === "GET" ? undefined : { body: "Hi" })).status).toBe(404);
+  }
+
+  expect((await owner.send("POST", path, { body: "   " })).status).toBe(422);
+  expect((await owner.send("PATCH", one, { resolved: true })).data).toMatchObject([{ resolved: true }]);
+  const mine = (await owner.send("POST", path, { body: "Yes" })).data[1].id;
+  expect((await editor.send("DELETE", `${path}/${mine}`)).status).toBe(403);
+  expect((await owner.send("DELETE", one)).status).toBe(200);
+  expect((await owner.send("DELETE", `${path}/${mine}`)).data).toEqual([]);
+});
+
 test("the shared sample documents cannot be deleted", async () => {
   const sample = await server.store.createDoc((await owner.send("GET", "/api/me")).data.id, "Sample", null, SAMPLE_IDS[0]);
   expect((await owner.send("DELETE", `/api/docs/${sample}`)).status).toBe(403);

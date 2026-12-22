@@ -1,4 +1,4 @@
-import type { DocSummary, Role, Share, ShareRole, User } from "@docx/editor";
+import type { BinnedDoc, Comment, DocSummary, Role, Share, ShareRole, User } from "@docx/editor";
 import type { Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
 
@@ -13,7 +13,7 @@ const SUMMARY = `
   FROM documents d
   JOIN users o ON o.id = d.owner_id
   LEFT JOIN document_shares s ON s.document_id = d.id AND s.user_id = $1
-  WHERE (d.owner_id = $1 OR s.user_id IS NOT NULL)`;
+  WHERE d.deleted_at IS NULL AND (d.owner_id = $1 OR s.user_id IS NOT NULL)`;
 
 export function createStore(db: Db) {
   const store = {
@@ -64,7 +64,42 @@ export function createStore(db: Db) {
     rename: (documentId: string, title: string) =>
       db.query(`UPDATE documents SET title = $2, updated_at = now() WHERE id = $1`, [documentId, title]),
 
-    deleteDoc: (documentId: string) => db.query(`DELETE FROM documents WHERE id = $1`, [documentId]),
+    /** Moves it to the owner's bin. Shares, comments and content stay, so a restore brings everything back. */
+    deleteDoc: (documentId: string) => db.query(`UPDATE documents SET deleted_at = now() WHERE id = $1`, [documentId]),
+
+    listBin: (ownerId: string) =>
+      db.query<BinnedDoc>(
+        `SELECT id, title, deleted_at AS "deletedAt" FROM documents WHERE owner_id = $1 AND deleted_at IS NOT NULL ORDER BY deleted_at DESC`,
+        [ownerId],
+      ),
+
+    async restoreDoc(ownerId: string, documentId: string) {
+      if (!UUID.test(documentId)) return false;
+      const rows = await db.query(`UPDATE documents SET deleted_at = NULL WHERE id = $1 AND owner_id = $2 AND deleted_at IS NOT NULL RETURNING id`, [documentId, ownerId]);
+      return rows.length > 0;
+    },
+
+    /** Only works on a document that is already in the bin. */
+    async deleteForever(ownerId: string, documentId: string) {
+      if (!UUID.test(documentId)) return false;
+      const rows = await db.query(`DELETE FROM documents WHERE id = $1 AND owner_id = $2 AND deleted_at IS NOT NULL RETURNING id`, [documentId, ownerId]);
+      return rows.length > 0;
+    },
+
+    listComments: (documentId: string) =>
+      db.query<Comment>(
+        `SELECT c.id, c.body, c.quote, c.resolved, c.created_at AS "createdAt",
+           json_build_object('id', u.id, 'name', u.name, 'color', u.color) AS author
+         FROM comments c JOIN users u ON u.id = c.author_id WHERE c.document_id = $1 ORDER BY c.created_at`,
+        [documentId],
+      ),
+
+    addComment: (documentId: string, authorId: string, body: string, quote: string) =>
+      db.query(`INSERT INTO comments (document_id, author_id, body, quote) VALUES ($1, $2, $3, $4)`, [documentId, authorId, body, quote]),
+
+    resolveComment: (commentId: string, resolved: boolean) => db.query(`UPDATE comments SET resolved = $2 WHERE id = $1`, [commentId, resolved]),
+
+    deleteComment: (commentId: string) => db.query(`DELETE FROM comments WHERE id = $1`, [commentId]),
 
     async loadContent(documentId: string) {
       const [row] = await db.query<{ ydoc: Uint8Array | null }>(`SELECT ydoc FROM documents WHERE id = $1`, [documentId]);

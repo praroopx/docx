@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type DragEvent, useState } from "react";
 import { timeAgo } from "@/lib/api";
 import { Avatar } from "./avatar";
+import { Bin } from "./bin";
 import { ROLE_LABEL, useWorkspace } from "./workspace";
 
 const sharedWith = (count: number) => (count === 0 ? "Only you" : `Shared with ${count} ${count === 1 ? "person" : "people"}`);
@@ -57,6 +58,7 @@ export function Home() {
           <>
             {section("My documents", docs.filter((d) => d.role === "owner"), "Nothing here yet. Start a document or drop in a file.")}
             {section("Shared with me", docs.filter((d) => d.role !== "owner"), "When someone shares a document with you, it shows up here.")}
+            <Bin />
           </>
         ) : (
           <div className="skeleton" aria-label="Loading documents"><i /><i /><i /></div>

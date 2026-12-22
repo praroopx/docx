@@ -29,6 +29,17 @@ const SCHEMA = [
     PRIMARY KEY (document_id, user_id)
   )`,
   `CREATE INDEX IF NOT EXISTS shares_user ON document_shares(user_id)`,
+  `ALTER TABLE documents ADD COLUMN IF NOT EXISTS deleted_at timestamptz`,
+  `CREATE TABLE IF NOT EXISTS comments (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    author_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    body text NOT NULL,
+    quote text NOT NULL,
+    resolved boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS comments_document ON comments(document_id)`,
 ];
 
 /** Postgres when a URL is given, otherwise embedded Postgres (PGlite) for local runs and tests. */

@@ -156,11 +156,27 @@ button:disabled{cursor:default;opacity:.45}
 .shortcuts kbd{font:500 13px var(--font);color:var(--ink-2)}.shortcuts header{display:flex;justify-content:space-between;align-items:center}.shortcuts h3{margin:0}
 .columns{columns:2 280px;column-gap:36px}.columns section{break-inside:avoid;padding-top:16px}
 
+.count{display:flex;align-items:center;justify-content:center;gap:4px;width:auto;min-width:32px;padding:0 7px}.count small{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.count[aria-expanded=true]{background:var(--accent-soft);color:var(--accent)}
+.commented{background:#fdf0c8;box-shadow:inset 0 -2px #d9a514}
+.comments{position:fixed;z-index:2;top:56px;right:0;bottom:0;width:320px;overflow:auto;padding:14px 16px 24px;background:#fff;border-left:1px solid var(--line)}
+.main:has(.comments) .surface,.main:has(.comments) .tools-row{padding-right:320px}
+.comments header{display:flex;align-items:center;gap:4px}.comments h3{flex:1;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.comments form{display:grid;gap:10px;justify-items:end;padding:12px 0 18px}
+.comments textarea{width:100%;font:inherit;color:inherit;resize:vertical;min-height:76px;border:1px solid #b9c6c0;border-radius:9px;padding:9px 11px}.comments textarea::placeholder{color:#64716b}
+.comments article{padding:14px 0;border-top:1px solid var(--line)}.comments article header div{flex:1;min-width:0;margin-left:5px;font-weight:500}.comments article small{display:block;color:var(--ink-2);font-size:13px;font-weight:400}
+.comments article p{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.comments q{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-align:left;font-size:13px;color:var(--ink-2)}
+.comments .quote{display:block;margin-top:8px;padding:5px 9px;border-radius:7px;background:#fdf0c8}.comments .quote q{color:var(--ink)}.comments .quote:hover{background:#fae6a8}
+.about{display:flex;align-items:center;gap:6px;width:100%;padding:5px 4px 5px 9px;border-radius:7px;background:#fdf0c8}.about q{flex:1;color:var(--ink)}
+.comments summary{cursor:pointer;padding:12px 0;border-top:1px solid var(--line);color:var(--ink-2);font-weight:500}
+.bin .item{grid-template-columns:1fr auto auto}.bin .item:hover{background:none}.bin .row{padding:0}.btn.quiet.danger{color:var(--danger)}
+@media(max-width:760px){.comments{width:100%;border:0}.main:has(.comments) .surface,.main:has(.comments) .tools-row{padding-right:0}.bin .item{grid-template-columns:1fr}.comments .icon{min-width:40px;height:40px}}
+
 @page{margin:20mm}
 @media print{
-  .side,.bar,.tools-row,.tools-float,.toast,.caret,.menu,.sheet,.finder,nextjs-portal{display:none!important}
+  .side,.bar,.comments,.tools-row,.tools-float,.toast,.caret,.menu,.sheet,.finder,nextjs-portal{display:none!important}
   .app{display:block;height:auto}.main{display:block;overflow:visible}.surface{display:block}
-  .page{max-width:none;padding:0;font-size:12pt}.sel{background:none!important}
+  .page{max-width:none;padding:0;font-size:12pt}.sel,.commented{background:none!important;box-shadow:none}.surface{padding:0!important}
   .page h1,.page h2,.page h3{break-after:avoid}.page li,.page blockquote,.page pre{break-inside:avoid}
   /* Real characters instead of drawn dots, so the list survives being imported again. */
   .page ul>li::marker{content:"•  "}

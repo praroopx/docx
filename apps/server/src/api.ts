@@ -1,5 +1,5 @@
 import type { User } from "@docx/editor";
-import { TITLE_MAX } from "@docx/editor";
+import { COMMENT_MAX, QUOTE_MAX, TITLE_MAX } from "@docx/editor";
 import type { Auth } from "./auth.ts";
 import { createLimiter } from "./auth.ts";
 import { HttpError } from "./errors.ts";
@@ -47,6 +47,18 @@ export function createApi({ store, auth, realtime, webOrigins }: { store: Store;
   };
   const requireOwner = async (user: User, id: string) => {
     if ((await findDoc(user, id)).role !== "owner") throw new HttpError(403, "Only the owner can do that.");
+  };
+
+  const findComment = async (user: User, id: string, commentId: string) => {
+    const { role } = await findDoc(user, id);
+    if (role === "viewer") throw new HttpError(403, "You can read the comments here but not change them.");
+    const comment = (await store.listComments(id)).find((item) => item.id === commentId);
+    if (!comment) throw new HttpError(404, "That comment is no longer there.");
+    return { role, comment };
+  };
+  const commentsAfterChange = async (id: string, status = 200) => {
+    realtime.commentsChanged(id);
+    return Response.json(await store.listComments(id), { status });
   };
 
   const signedIn = async (user: User, status = 200) =>
@@ -119,6 +131,47 @@ export function createApi({ store, auth, realtime, webOrigins }: { store: Store;
         await store.deleteDoc(id!);
         realtime.drop(id!);
         return new Response(null, { status: 204 });
+      }),
+    },
+
+    "/api/bin": { GET: withUser(async (_, user) => Response.json(await store.listBin(user.id))) },
+    "/api/bin/:id": {
+      DELETE: withUser(async (_, user, { id }) => {
+        if (!(await store.deleteForever(user.id, id!))) throw new HttpError(404, "That document is not in your bin.");
+        return new Response(null, { status: 204 });
+      }),
+    },
+    "/api/bin/:id/restore": {
+      POST: withUser(async (_, user, { id }) => {
+        if (!(await store.restoreDoc(user.id, id!))) throw new HttpError(404, "That document is not in your bin.");
+        return new Response(null, { status: 204 });
+      }),
+    },
+
+    "/api/docs/:id/comments": {
+      GET: withUser(async (_, user, { id }) => {
+        await findDoc(user, id!);
+        return Response.json(await store.listComments(id!));
+      }),
+      POST: withUser(async (request, user, { id }) => {
+        if ((await findDoc(user, id!)).role === "viewer") throw new HttpError(403, "You can read the comments here but not add one.");
+        const body = await readBody(request);
+        const quote = typeof body.quote === "string" ? body.quote.trim().slice(0, QUOTE_MAX) : "";
+        await store.addComment(id!, user.id, text(body.body, "Write a comment first.", COMMENT_MAX), quote);
+        return commentsAfterChange(id!, 201);
+      }),
+    },
+    "/api/docs/:id/comments/:commentId": {
+      PATCH: withUser(async (request, user, { id, commentId }) => {
+        await findComment(user, id!, commentId!);
+        await store.resolveComment(commentId!, (await readBody(request)).resolved === true);
+        return commentsAfterChange(id!);
+      }),
+      DELETE: withUser(async (_, user, { id, commentId }) => {
+        const { role, comment } = await findComment(user, id!, commentId!);
+        if (comment.author.id !== user.id && role !== "owner") throw new HttpError(403, "Only the person who wrote it or the document owner can delete a comment.");
+        await store.deleteComment(commentId!);
+        return commentsAfterChange(id!);
       }),
     },
 

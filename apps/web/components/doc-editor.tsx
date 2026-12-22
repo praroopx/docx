@@ -4,11 +4,12 @@ import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/pro
 import { Collaboration } from "@tiptap/extension-collaboration";
 import { CollaborationCaret } from "@tiptap/extension-collaboration-caret";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
-import { ArrowLeft, Check, CloudOff, Eye, RefreshCw } from "lucide-react";
+import { ArrowLeft, Check, CloudOff, Eye, MessageSquare, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import * as Y from "yjs";
 import { api, messageOf } from "@/lib/api";
+import { CommentMarks, CommentsPanel, selectedQuote, useComments } from "./comments";
 import { DocMenu } from "./doc-menu";
 import { SharePanel } from "./share-panel";
 import { Toolbar } from "./toolbar";
@@ -77,6 +78,9 @@ function Editing({ doc, provider, status, title, setTitle }: { doc: DocSummary; 
   const { me } = useWorkspace();
   const canEdit = doc.role !== "viewer";
   const people = usePeople(provider);
+  // The words being commented on ("" for the whole document), or null while the panel is closed.
+  const [quote, setQuote] = useState<string | null>(null);
+  const startComment = useRef(() => {});
   const editor = useEditor({
     immediatelyRender: false,
     editable: canEdit,
@@ -91,10 +95,14 @@ function Editing({ doc, provider, status, title, setTitle }: { doc: DocSummary; 
         render: renderCaret,
         selectionRender: (user) => ({ class: "sel", style: `--c:${safeColor(user.color)}` }),
       }),
+      CommentMarks.configure({ onShortcut: () => startComment.current() }),
     ],
   });
 
+  const [comments, setComments] = useComments(doc.id, provider, editor);
+  const openComments = comments.filter((comment) => !comment.resolved).length;
   const bar = usePointerBar(editor, canEdit);
+  startComment.current = () => { bar.close(); setQuote(editor && canEdit ? selectedQuote(editor) : ""); };
   usePageTitle(title);
 
   return (
@@ -112,12 +120,21 @@ function Editing({ doc, provider, status, title, setTitle }: { doc: DocSummary; 
             </button>
           ))}
         </div>
+        <button className="icon count" aria-expanded={quote !== null} aria-label={`Comments, ${openComments} open`} title="Comments" onClick={() => (quote === null ? startComment.current() : setQuote(null))}>
+          <MessageSquare />{openComments > 0 && <small>{openComments}</small>}
+        </button>
         {doc.role === "owner" ? <SharePanel id={doc.id} /> : <span className="by">Shared by {doc.owner.name.split(" ")[0]}</span>}
         <DocMenu id={doc.id} title={title} isOwner={doc.role === "owner"} />
       </header>
-      {editor && canEdit && <div className="tools-row"><Toolbar editor={editor} /></div>}
+      {editor && canEdit && <div className="tools-row"><Toolbar editor={editor} onComment={() => startComment.current()} /></div>}
       <EditorContent editor={editor} className="surface" onContextMenu={bar.open} />
-      {editor && bar.at && <div ref={bar.ref} className="tools-float" style={bar.at}><Toolbar editor={editor} /></div>}
+      {editor && bar.at && <div ref={bar.ref} className="tools-float" style={bar.at}><Toolbar editor={editor} onComment={() => startComment.current()} /></div>}
+      {quote !== null && (
+        <CommentsPanel
+          id={doc.id} comments={comments} setComments={setComments} quote={quote} clearQuote={() => setQuote("")}
+          canEdit={canEdit} isOwner={doc.role === "owner"} onClose={() => { setQuote(null); editor?.commands.focus(); }}
+        />
+      )}
     </>
   );
 }
@@ -173,9 +190,9 @@ function usePointerBar(editor: Editor | null, enabled: boolean) {
     const { from, to } = editor.state.selection;
     const pos = editor.view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
     if (pos !== undefined && (pos < from || pos > to)) editor.commands.setTextSelection(pos);
-    setAt({ left: Math.max(8, Math.min(event.clientX, innerWidth - 400)), top: event.clientY > 64 ? event.clientY - 54 : event.clientY + 14 });
+    setAt({ left: Math.max(8, Math.min(event.clientX, innerWidth - 445)), top: event.clientY > 64 ? event.clientY - 54 : event.clientY + 14 });
   }
-  return { at: enabled ? at : null, ref, open };
+  return { at: enabled ? at : null, ref, open, close: () => setAt(null) };
 }
 
 /** Names the browser tab, and the PDF file when printing. */

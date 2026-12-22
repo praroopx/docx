@@ -1,9 +1,9 @@
 "use client";
 import { type Editor, useEditorState } from "@tiptap/react";
 import { ALT, MOD, SHIFT } from "@/lib/api";
-import { Bold, ChevronDown, Italic, List, ListOrdered, type LucideIcon, Redo2, Underline, Undo2 } from "lucide-react";
+import { Bold, ChevronDown, Italic, List, ListOrdered, type LucideIcon, MessageSquare, Redo2, Underline, Undo2 } from "lucide-react";
 
-export function Toolbar({ editor }: { editor: Editor }) {
+export function Toolbar({ editor, onComment }: { editor: Editor; onComment(): void }) {
   const now = useEditorState({
     editor,
     selector: ({ editor }) => ({
@@ -52,6 +52,8 @@ export function Toolbar({ editor }: { editor: Editor }) {
       <i />
       {button(Undo2, "Undo", `${MOD}Z`, () => chain().undo().run(), { disabled: !now.canUndo })}
       {button(Redo2, "Redo", `${MOD}${SHIFT}Z`, () => chain().redo().run(), { disabled: !now.canRedo })}
+      <i />
+      {button(MessageSquare, "Comment", `${MOD}${ALT}M`, onComment)}
     </div>
   );
 }

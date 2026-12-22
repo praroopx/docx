@@ -31,6 +31,8 @@ export function createRealtime(store: Store, auth: Auth) {
     },
   });
 
+  const tell = (documentId: string, message: object) => hocuspocus.documents.get(documentId)?.broadcastStateless(JSON.stringify(message));
+
   return {
     hocuspocus,
     /** Cuts live connections, for one person or everyone. Their browser asks for a new ticket and gets the new role, or none. */
@@ -39,9 +41,8 @@ export function createRealtime(store: Store, auth: Auth) {
         if (!userId || connection.context.userId === userId) connection.close({ code: 4403, reason: "access-changed" });
       }
     },
-    titleChanged(documentId: string, title: string) {
-      hocuspocus.documents.get(documentId)?.broadcastStateless(JSON.stringify({ type: "title", title }));
-    },
+    titleChanged: (documentId: string, title: string) => tell(documentId, { type: "title", title }),
+    commentsChanged: (documentId: string) => tell(documentId, { type: "comments" }),
   };
 }
 export type Realtime = ReturnType<typeof createRealtime>;

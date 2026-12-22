@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { ALT, MOD, SHIFT } from "@/lib/api";
 
 const GROUPS: [string, [string, string][]][] = [
-  ["Anywhere", [["Find a document", `${MOD}K`], ["Show these shortcuts", `${MOD}/`]]],
+  ["Anywhere", [["Find a document", `${MOD}K`], ["Show these shortcuts", `${MOD}/`], ["Comment on the selected text", `${MOD}${ALT}M`]]],
   ["Formatting", [
     ["Bold", `${MOD}B`], ["Italic", `${MOD}I`], ["Underline", `${MOD}U`],
     ["Heading 1, 2 or 3", `${MOD}${ALT}1 to 3`], ["Plain text", `${MOD}${ALT}0`],

@@ -23,6 +23,19 @@ export type DocSummary = {
 };
 export type Share = User & { role: ShareRole };
 
+export type BinnedDoc = { id: string; title: string; deletedAt: string };
+export type Comment = {
+  id: string;
+  body: string;
+  /** The text it was written about, or empty when it is about the whole document. */
+  quote: string;
+  resolved: boolean;
+  createdAt: string;
+  author: Pick<User, "id" | "name" | "color">;
+};
+
+export const COMMENT_MAX = 2000;
+export const QUOTE_MAX = 200;
 export const IMPORT_TYPES = [".txt", ".md", ".docx", ".pdf"] as const;
 export const IMPORT_MAX_BYTES = 2 * 1024 * 1024;
 export const TITLE_MAX = 120;
