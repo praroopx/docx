@@ -31,7 +31,7 @@ Teams pass drafts around as files. People edit different copies, and nobody is s
 | 3 | Rich text | Bold, italic, underline, headings 1 to 3, bullet and numbered lists, undo and redo. Undo only reverses your own changes |
 | 4 | Real-time editing | Changes and named cursors appear for other people without a refresh |
 | 5 | Save status | Shows Connecting, Saving, Synced or Offline. Edits made offline sync after reconnecting |
-| 6 | Import | A `.txt`, `.md` or `.docx` file up to 2 MB becomes a new document. The UI lists the types and limit. Bad files get a clear error |
+| 6 | Import | A `.txt`, `.md`, `.docx` or `.pdf` file up to 2 MB becomes a new document. The UI lists the types and limit. Bad files get a clear error |
 | 7 | Sharing | The owner adds a person by email as Viewer or Editor, changes the role or removes them. This takes effect at once, even if the document is open |
 | 8 | Document list | "My documents" and "Shared with me" are separate. Shared ones show the owner and your role |
 

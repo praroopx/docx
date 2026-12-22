@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import type { Db } from "../src/db.ts";
+import { SAMPLE_IDS } from "../src/seed.ts";
 import { type Client, client, memoryDb, start } from "./helpers.ts";
 
 let db: Db, server: ReturnType<typeof start>;
@@ -30,6 +31,22 @@ test("every role gets exactly the access it should", async () => {
   expect(await attempt(viewer)).toEqual([200, 403, 403, 403, 200]);
   expect(await attempt(stranger)).toEqual([404, 404, 404, 404, 404]);
   expect(await attempt(client(server.port))).toEqual([401, 401, 401, 401, 401]);
+});
+
+test("only the owner can delete a document, and it is gone for everyone", async () => {
+  const { id } = (await owner.send("POST", "/api/docs")).data;
+  await owner.send("PUT", `/api/docs/${id}/shares`, { email: "eli@test.dev", role: "editor" });
+  expect((await editor.send("DELETE", `/api/docs/${id}`)).status).toBe(403);
+  expect((await stranger.send("DELETE", `/api/docs/${id}`)).status).toBe(404);
+  expect((await owner.send("DELETE", `/api/docs/${id}`)).status).toBe(204);
+  expect((await editor.send("GET", `/api/docs/${id}`)).status).toBe(404);
+  expect((await owner.send("GET", `/api/docs/${id}`)).status).toBe(404);
+});
+
+test("the shared sample documents cannot be deleted", async () => {
+  const sample = await server.store.createDoc((await owner.send("GET", "/api/me")).data.id, "Sample", null, SAMPLE_IDS[0]);
+  expect((await owner.send("DELETE", `/api/docs/${sample}`)).status).toBe(403);
+  await server.store.deleteDoc(sample);
 });
 
 test("the list separates owned from shared, and hides everything else", async () => {

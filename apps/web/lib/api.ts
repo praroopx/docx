@@ -31,3 +31,6 @@ export function timeAgo(iso: string) {
   if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ago`;
   return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 }
+
+const mac = typeof navigator === "undefined" || /Mac|iPhone|iPad/.test(navigator.platform);
+export const [MOD, ALT, SHIFT] = mac ? ["⌘", "⌥", "⇧"] : ["Ctrl+", "Alt+", "Shift+"];

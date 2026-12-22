@@ -34,11 +34,21 @@ test("Word files keep headings, bold, underline and lists", async () => {
   expect(xml.toLowerCase()).toContain("<bulletlist");
 });
 
+test("PDFs keep headings and lists, and wrapped lines become one paragraph", async () => {
+  const { xml } = await read("launch.pdf", await Bun.file(`${import.meta.dir}/fixtures/sample.pdf`).bytes());
+  expect(xml).toContain('<heading level="1">Launch notes</heading>');
+  expect(xml).toContain('<heading level="2">Next steps</heading>');
+  expect(xml).toContain("<paragraph>This opening paragraph is long enough that it has to wrap over more than one line on the page, which lets the test prove that wrapped lines are joined back into one paragraph instead of being split.</paragraph><paragraph>Short second paragraph.</paragraph>");
+  expect(xml.toLowerCase().match(/<listitem/g)).toHaveLength(4);
+});
+
 test("bad files fail with the right error", async () => {
   expect(await status("photo.png", "x")).toBe(415);
   expect(await status("empty.txt", "")).toBe(422);
   expect(await status("big.txt", "a".repeat(2 * 1024 * 1024 + 1))).toBe(413);
   expect(await status("fake.docx", "not a zip")).toBe(422);
   expect(await status("broken.docx", "PK but nothing else")).toBe(422);
+  expect(await status("fake.pdf", "not a pdf")).toBe(422);
+  expect(await status("scan.pdf", await Bun.file(`${import.meta.dir}/fixtures/no-text.pdf`).bytes())).toBe(422);
   expect(await status("binary.txt", new Uint8Array([0xff, 0xfe, 0x00]))).toBe(422);
 });

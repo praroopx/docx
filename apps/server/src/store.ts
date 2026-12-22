@@ -53,16 +53,18 @@ export function createStore(db: Db) {
 
     listDocs: (userId: string) => db.query<DocSummary>(`${SUMMARY} ORDER BY d.updated_at DESC`, [userId]),
 
-    async createDoc(ownerId: string, title: string, ydoc: Uint8Array | null = null): Promise<string> {
+    async createDoc(ownerId: string, title: string, ydoc: Uint8Array | null = null, id: string = crypto.randomUUID()): Promise<string> {
       const [row] = await db.query<{ id: string }>(
-        `INSERT INTO documents (owner_id, title, ydoc) VALUES ($1, $2, $3) RETURNING id`,
-        [ownerId, title, ydoc && Buffer.from(ydoc)],
+        `INSERT INTO documents (owner_id, title, ydoc, id) VALUES ($1, $2, $3, $4) RETURNING id`,
+        [ownerId, title, ydoc && Buffer.from(ydoc), id],
       );
       return row!.id;
     },
 
     rename: (documentId: string, title: string) =>
       db.query(`UPDATE documents SET title = $2, updated_at = now() WHERE id = $1`, [documentId, title]),
+
+    deleteDoc: (documentId: string) => db.query(`DELETE FROM documents WHERE id = $1`, [documentId]),
 
     async loadContent(documentId: string) {
       const [row] = await db.query<{ ydoc: Uint8Array | null }>(`SELECT ydoc FROM documents WHERE id = $1`, [documentId]);

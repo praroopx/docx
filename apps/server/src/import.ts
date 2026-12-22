@@ -5,6 +5,7 @@ import mammoth from "mammoth";
 import { marked } from "marked";
 import { encodeStateAsUpdate } from "yjs";
 import { HttpError } from "./errors.ts";
+import type { PdfResult } from "./pdf.ts";
 
 const MAX_UNZIPPED = 50 * 1024 * 1024;
 
@@ -17,7 +18,7 @@ export async function importFile(file: File): Promise<{ title: string; ydoc: Uin
   if (file.size === 0) throw new HttpError(422, "That file is empty.");
 
   const bytes = Buffer.from(await file.arrayBuffer());
-  const content = extension === ".docx" ? await fromDocx(bytes) : fromText(bytes, extension);
+  const content = extension === ".docx" ? await fromDocx(bytes) : extension === ".pdf" ? await fromPdf(bytes) : fromText(bytes, extension);
   const title = file.name.slice(0, -extension.length).trim().slice(0, TITLE_MAX) || "Imported document";
   return { title, ydoc: encodeStateAsUpdate(TiptapTransformer.toYdoc(content, "default", extensions)) };
 }
@@ -50,6 +51,27 @@ async function fromDocx(bytes: Buffer): Promise<JSONContent> {
   } catch {
     throw broken;
   }
+}
+
+const PDF_ERRORS = {
+  locked: "That PDF is password protected. Remove the password and try again.",
+  long: "That PDF has more than 100 pages. Try a shorter one.",
+  "no-text": "That PDF has no text we can read. It may be a scan.",
+};
+let pdfQueue: Promise<unknown> = Promise.resolve();
+
+/** Reads PDFs one at a time in a separate process, so a huge or hostile one cannot freeze live editing. */
+function fromPdf(bytes: Buffer): Promise<JSONContent> {
+  const result = pdfQueue.then(async () => {
+    const reader = Bun.spawn([process.execPath, `${import.meta.dir}/pdf.ts`], { stdin: bytes, stderr: "ignore", env: {}, timeout: 30_000, maxBuffer: 10 * 1024 * 1024 });
+    const output = await new Response(reader.stdout).text();
+    if ((await reader.exited) !== 0) throw new HttpError(422, "We could not open that PDF. It may be damaged or too complex.");
+    const pdf = JSON.parse(output) as PdfResult;
+    if ("error" in pdf) throw new HttpError(422, PDF_ERRORS[pdf.error]);
+    return pdf.content;
+  });
+  pdfQueue = result.catch(() => {});
+  return result;
 }
 
 /** Adds up the sizes in the zip's file index, so a small file cannot unpack into gigabytes. */

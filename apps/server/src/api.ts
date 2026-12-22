@@ -5,6 +5,7 @@ import { createLimiter } from "./auth.ts";
 import { HttpError } from "./errors.ts";
 import { importFile } from "./import.ts";
 import type { Realtime } from "./realtime.ts";
+import { SAMPLE_IDS } from "./seed.ts";
 import type { Store } from "./store.ts";
 
 type Params = Record<string, string>;
@@ -45,7 +46,7 @@ export function createApi({ store, auth, realtime, webOrigin }: { store: Store; 
     return doc;
   };
   const requireOwner = async (user: User, id: string) => {
-    if ((await findDoc(user, id)).role !== "owner") throw new HttpError(403, "Only the owner can manage sharing.");
+    if ((await findDoc(user, id)).role !== "owner") throw new HttpError(403, "Only the owner can do that.");
   };
 
   const signedIn = async (user: User, status = 200) =>
@@ -111,6 +112,13 @@ export function createApi({ store, auth, realtime, webOrigin }: { store: Store; 
         realtime.titleChanged(id!, title);
         return Response.json({ title });
       }),
+      DELETE: withUser(async (_, user, { id }) => {
+        await requireOwner(user, id!);
+        if ((SAMPLE_IDS as readonly string[]).includes(id!.toLowerCase())) throw new HttpError(403, "This sample stays so other visitors can try it. Make a new document to test deleting.");
+        await store.deleteDoc(id!);
+        realtime.drop(id!);
+        return new Response(null, { status: 204 });
+      }),
     },
 
     "/api/docs/:id/ticket": {
@@ -134,7 +142,7 @@ export function createApi({ store, auth, realtime, webOrigin }: { store: Store; 
         if (!target) throw new HttpError(404, "No one here uses that email. Ask them to sign up first.");
         if (target.id === user.id) throw new HttpError(422, "You already own this document.");
         await store.share(id!, target.id, role);
-        realtime.dropUser(id!, target.id);
+        realtime.drop(id!, target.id);
         return Response.json(await store.listShares(id!));
       }),
     },
@@ -144,7 +152,7 @@ export function createApi({ store, auth, realtime, webOrigin }: { store: Store; 
         await requireOwner(user, id!);
         if (!(await store.listShares(id!)).some((share) => share.id === userId)) throw new HttpError(404, "That person does not have access.");
         await store.unshare(id!, userId!);
-        realtime.dropUser(id!, userId!);
+        realtime.drop(id!, userId!);
         return Response.json(await store.listShares(id!));
       }),
     },

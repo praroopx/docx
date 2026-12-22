@@ -18,7 +18,8 @@ The login page has one-click buttons for all three. You can also create your own
 2. In a **second browser profile or a private window**, log in as **Arjun** and open the same document.
 3. Type in both. Edits and named cursors appear live.
 4. As Maya, press **Share** and change Arjun to **Viewer**. Arjun's editor becomes read-only without a refresh.
-5. Drop a `.txt`, `.md` or `.docx` file on the home screen.
+5. Drop a `.txt`, `.md`, `.docx` or `.pdf` file on the home screen.
+6. Right-click in a document for the formatting bar, or press `Cmd /` (`Ctrl /` on Windows) for every shortcut.
 
 The server is on a free plan. A scheduled job tries to keep it awake, but if it has gone to sleep the first load can take about a minute. The demo accounts are shared, so you may see other people's test documents.
 
@@ -43,22 +44,25 @@ Settings for production are listed in `apps/server/.env.example` and `apps/web/.
 ## What works
 
 - Accounts: sign up, log in, log out
-- Documents: create, rename, edit, reopen. Bold, italic, underline, headings, lists, undo and redo
+- Documents: create, rename, edit, reopen, delete. Bold, italic, underline, headings, lists, code, undo and redo
 - Live editing with named cursors, and offline edits that sync after reconnecting
-- Import of `.txt`, `.md` and `.docx`, up to 2 MB
+- Import of `.txt`, `.md`, `.docx` and `.pdf`, up to 2 MB
+- Save as PDF, through the browser's print window
+- Keyboard shortcuts, Markdown typing (`# `, `- `, `1. `) and a formatting bar on right-click
 - Sharing by email as Viewer or Editor, enforced by the server and applied to open documents at once
 
 ## Limits
 
 - Pictures in imported Word files are dropped, and tables become plain paragraphs
-- Documents cannot be deleted yet
+- A PDF stores positions, not structure, so headings, lists and paragraphs are worked out from the layout. Bold and italics are lost, tables become plain text, and scanned PDFs are refused
+- Deleting a document is permanent. The two sample documents cannot be deleted, because visitors share the demo accounts
 - People you share with need an account first, and get no email about it
 - Phones can read and edit, but the layout is designed for a laptop
 - The server runs as a single instance, because open documents are held in memory
 
 ## Next 2 to 4 hours
 
-1. Delete a document, with undo
+1. A bin, so a deleted document can be restored
 2. Version history, using the saved Yjs state
 3. An email when someone shares a document with you
 4. Browser tests of the two-person flow in CI

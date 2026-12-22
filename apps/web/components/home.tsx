@@ -46,7 +46,7 @@ export function Home() {
         <div className={dragging ? "drop over" : "drop"}>
           <div>
             <strong>{busy ? "Opening your document" : dragging ? "Let go to import it" : "Drop a file here to start from it"}</strong>
-            <p>.txt, .md or .docx, up to 2 MB. Pictures are left out.</p>
+            <p>.txt, .md, .docx or .pdf, up to 2 MB. Pictures are left out.</p>
           </div>
           <div className="row">
             <button className="btn quiet" onClick={chooseFile} disabled={busy}><Upload />Choose file</button>

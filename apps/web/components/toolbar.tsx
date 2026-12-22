@@ -1,5 +1,6 @@
 "use client";
 import { type Editor, useEditorState } from "@tiptap/react";
+import { ALT, MOD, SHIFT } from "@/lib/api";
 import { Bold, ChevronDown, Italic, List, ListOrdered, type LucideIcon, Redo2, Underline, Undo2 } from "lucide-react";
 
 export function Toolbar({ editor }: { editor: Editor }) {
@@ -17,17 +18,17 @@ export function Toolbar({ editor }: { editor: Editor }) {
     }),
   });
 
-  const button = (Icon: LucideIcon, label: string, run: () => void, options: { pressed?: boolean; disabled?: boolean } = {}) => (
+  const button = (Icon: LucideIcon, label: string, keys: string, run: () => void, options: { pressed?: boolean; disabled?: boolean } = {}) => (
     // Keeps the text selection when the button is pressed with a mouse.
-    <button aria-label={label} title={label} aria-pressed={options.pressed} disabled={options.disabled} onMouseDown={(e) => e.preventDefault()} onClick={run}><Icon /></button>
+    <button aria-label={label} title={`${label} (${keys})`} aria-pressed={options.pressed} disabled={options.disabled} onMouseDown={(e) => e.preventDefault()} onClick={run}><Icon /></button>
   );
   const chain = () => editor.chain().focus();
 
   return (
-    <div className="tools-row"><div className="tools" role="toolbar" aria-label="Formatting">
+    <div className="tools" role="toolbar" aria-label="Formatting">
       <label className="style">
         <select
-          aria-label="Text style" value={now.level}
+          aria-label="Text style" title={`Text style (${MOD}${ALT}0 to 3)`} value={now.level}
           onChange={(event) => {
             const level = Number(event.target.value) as 0 | 1 | 2 | 3;
             if (level) chain().setHeading({ level }).run();
@@ -42,15 +43,15 @@ export function Toolbar({ editor }: { editor: Editor }) {
         <ChevronDown />
       </label>
       <i />
-      {button(Bold, "Bold", () => chain().toggleBold().run(), { pressed: now.bold })}
-      {button(Italic, "Italic", () => chain().toggleItalic().run(), { pressed: now.italic })}
-      {button(Underline, "Underline", () => chain().toggleUnderline().run(), { pressed: now.underline })}
+      {button(Bold, "Bold", `${MOD}B`, () => chain().toggleBold().run(), { pressed: now.bold })}
+      {button(Italic, "Italic", `${MOD}I`, () => chain().toggleItalic().run(), { pressed: now.italic })}
+      {button(Underline, "Underline", `${MOD}U`, () => chain().toggleUnderline().run(), { pressed: now.underline })}
       <i />
-      {button(List, "Bulleted list", () => chain().toggleBulletList().run(), { pressed: now.bullets })}
-      {button(ListOrdered, "Numbered list", () => chain().toggleOrderedList().run(), { pressed: now.numbers })}
+      {button(List, "Bulleted list", `${MOD}${SHIFT}8`, () => chain().toggleBulletList().run(), { pressed: now.bullets })}
+      {button(ListOrdered, "Numbered list", `${MOD}${SHIFT}7`, () => chain().toggleOrderedList().run(), { pressed: now.numbers })}
       <i />
-      {button(Undo2, "Undo", () => chain().undo().run(), { disabled: !now.canUndo })}
-      {button(Redo2, "Redo", () => chain().redo().run(), { disabled: !now.canRedo })}
-    </div></div>
+      {button(Undo2, "Undo", `${MOD}Z`, () => chain().undo().run(), { disabled: !now.canUndo })}
+      {button(Redo2, "Redo", `${MOD}${SHIFT}Z`, () => chain().redo().run(), { disabled: !now.canRedo })}
+    </div>
   );
 }

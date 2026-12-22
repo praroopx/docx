@@ -4,9 +4,10 @@ import { FileText, LogOut, Plus, Search, Upload } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { ApiError, api, messageOf } from "@/lib/api";
+import { ApiError, api, messageOf, MOD } from "@/lib/api";
 import { Avatar } from "./avatar";
 import { Finder } from "./finder";
+import { Shortcuts } from "./shortcuts";
 
 type WorkspaceState = {
   me: User;
@@ -18,6 +19,7 @@ type WorkspaceState = {
   chooseFile(): void;
   logOut(): Promise<void>;
   notify(message: string): void;
+  showShortcuts(): void;
 };
 const Context = createContext<WorkspaceState | null>(null);
 export const useWorkspace = () => useContext(Context)!;
@@ -32,6 +34,7 @@ export function Workspace({ children }: { children: ReactNode }) {
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   const [finding, setFinding] = useState(false);
+  const [helping, setHelping] = useState(false);
   const [toast, setToast] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -69,10 +72,16 @@ export function Workspace({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setFinding(true);
-      }
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+      const actions: Record<string, () => void> = {
+        k: () => setFinding(true),
+        "/": () => setHelping(true),
+        s: () => setToast("Your changes save by themselves. The label next to the name shows when they are synced."),
+      };
+      const action = actions[event.key.toLowerCase()];
+      if (!action) return;
+      event.preventDefault();
+      action();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -123,6 +132,7 @@ export function Workspace({ children }: { children: ReactNode }) {
       router.replace("/login");
     },
     notify: setToast,
+    showShortcuts: () => setHelping(true),
   };
 
   const group = (title: string, items: DocSummary[], empty: string) => (
@@ -146,9 +156,9 @@ export function Workspace({ children }: { children: ReactNode }) {
           <Link className="brand" href="/docs">Docx</Link>
           <div className="row">
             <button className="btn primary grow" onClick={state.create} disabled={busy}><Plus />New document</button>
-            <button className="btn quiet" onClick={state.chooseFile} disabled={busy} aria-label="Import a file" title="Import a .txt, .md or .docx file"><Upload /></button>
+            <button className="btn quiet" onClick={state.chooseFile} disabled={busy} aria-label="Import a file" title="Import a .txt, .md, .docx or .pdf file"><Upload /></button>
           </div>
-          <button className="search" onClick={() => setFinding(true)}><Search />Find a document<kbd>⌘K</kbd></button>
+          <button className="search" onClick={() => setFinding(true)}><Search />Find a document<kbd>{MOD}K</kbd></button>
           {group("My documents", docs?.filter((d) => d.role === "owner") ?? [], "Nothing here yet")}
           {group("Shared with me", docs?.filter((d) => d.role !== "owner") ?? [], "Nothing shared with you yet")}
           <div className="me">
@@ -167,6 +177,7 @@ export function Workspace({ children }: { children: ReactNode }) {
           if (file) void state.importFile(file);
         }}
       />
+      {helping && <Shortcuts onClose={() => setHelping(false)} />}
       {finding && <Finder docs={docs ?? []} onClose={() => setFinding(false)} />}
       <div className="toast" role="status">{toast && <p>{toast}</p>}</div>
     </Context>

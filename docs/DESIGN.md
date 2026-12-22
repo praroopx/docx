@@ -9,7 +9,7 @@ Status: approved 22 Dec 2026, updated as built. Read [PRD.md](PRD.md) first.
 3. **Import that keeps formatting.** Files become normal editable documents, not attachments.
 4. **A quick review.** One-click demo accounts, and a local setup that needs only Bun.
 
-Comments, version history, export and deleting documents were left out to keep those four solid.
+Comments and version history were left out to keep those four solid.
 
 ## Stack
 
@@ -66,7 +66,7 @@ One function, `getRole(userId, documentId)`, returns `owner`, `editor`, `viewer`
 |---|---|---|---|---|
 | Read | yes | yes | yes | 404 |
 | Edit and rename | yes | yes | no | 404 |
-| Manage sharing | yes | no | no | 404 |
+| Manage sharing and delete | yes | no | no | 404 |
 
 People without access get 404, so they cannot tell that a document exists.
 
@@ -78,7 +78,7 @@ People without access get 404, so they cannot tell that a document exists.
 | `POST /api/session`, `DELETE /api/session` | Log in, log out |
 | `GET /api/docs`, `POST /api/docs` | List owned and shared, create |
 | `POST /api/docs/import` | File to new document |
-| `GET /api/docs/:id`, `PATCH /api/docs/:id` | Details with your role, rename |
+| `GET`, `PATCH`, `DELETE /api/docs/:id` | Details with your role, rename, delete |
 | `GET`, `PUT /api/docs/:id/shares` | List, add or change role |
 | `DELETE /api/docs/:id/shares/:userId` | Remove |
 | `POST /api/docs/:id/ticket` | One-minute token for the WebSocket |
@@ -99,6 +99,10 @@ Errors are always `{ "error": "message a person can read" }` with the right stat
 **Changing access.** A share change closes that person's open connections and nobody else's. Their browser asks for a new ticket, so the new role applies, and a removed person sees "You do not have access to this document".
 
 **Import.** The server checks extension, size and content. Mammoth converts `.docx` to HTML and Marked converts Markdown. The HTML is then parsed into the editor's own schema, which drops scripts and unsupported markup. The result is stored as Yjs state.
+
+**PDF import.** A PDF holds positioned words rather than paragraphs. We read text size to find headings, bullets and numbers to find lists, and join a line to the next when it runs to the edge of the page. Each PDF is read in a separate process with a 30-second limit, one at a time, so a huge or hostile file cannot freeze live editing.
+
+**PDF export.** The browser's print window makes the PDF from a print stylesheet. Text stays selectable, and the server does no work.
 
 **One server instance.** Live documents are held in memory, so we run exactly one instance. Running several would need Redis to pass edits between them.
 
@@ -124,5 +128,5 @@ Local runs and tests use PGlite, an embedded Postgres, so reviewers need only Bu
 2. Real-time: two clients type at once and end with identical content.
 3. Real-time: a viewer's edit is rejected, and a removed person is disconnected.
 4. Saving: formatting survives a server restart.
-5. Import: each file type keeps headings, lists and bold. Wrong type, oversized and corrupt files fail cleanly.
+5. Import: each file type keeps its headings and lists. Wrong type, oversized and corrupt files fail cleanly.
 6. By hand: the PRD flow on the live site, in two Chrome profiles signed in as different demo users.

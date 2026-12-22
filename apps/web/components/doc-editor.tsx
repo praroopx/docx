@@ -3,12 +3,13 @@ import { type DocSummary, extensions, TITLE_MAX } from "@docx/editor";
 import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/provider";
 import { Collaboration } from "@tiptap/extension-collaboration";
 import { CollaborationCaret } from "@tiptap/extension-collaboration-caret";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import { ArrowLeft, Check, CloudOff, Eye, RefreshCw } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import * as Y from "yjs";
 import { api, messageOf } from "@/lib/api";
+import { DocMenu } from "./doc-menu";
 import { SharePanel } from "./share-panel";
 import { Toolbar } from "./toolbar";
 import { useWorkspace } from "./workspace";
@@ -93,6 +94,9 @@ function Editing({ doc, provider, status, title, setTitle }: { doc: DocSummary; 
     ],
   });
 
+  const bar = usePointerBar(editor, canEdit);
+  usePageTitle(title);
+
   return (
     <>
       <header className="bar">
@@ -109,9 +113,11 @@ function Editing({ doc, provider, status, title, setTitle }: { doc: DocSummary; 
           ))}
         </div>
         {doc.role === "owner" ? <SharePanel id={doc.id} /> : <span className="by">Shared by {doc.owner.name.split(" ")[0]}</span>}
+        <DocMenu id={doc.id} title={title} isOwner={doc.role === "owner"} />
       </header>
-      {editor && canEdit && <Toolbar editor={editor} />}
-      <EditorContent editor={editor} className="surface" />
+      {editor && canEdit && <div className="tools-row"><Toolbar editor={editor} /></div>}
+      <EditorContent editor={editor} className="surface" onContextMenu={bar.open} />
+      {editor && bar.at && <div ref={bar.ref} className="tools-float" style={bar.at}><Toolbar editor={editor} /></div>}
     </>
   );
 }
@@ -146,6 +152,46 @@ function Title({ doc, title, setTitle, readOnly }: { doc: DocSummary; title: str
       />
     </span>
   );
+}
+
+/** The formatting bar at the pointer on right-click. Shift keeps the browser's own menu. */
+function usePointerBar(editor: Editor | null, enabled: boolean) {
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!at) return;
+    const close = (event: Event) => { if (!ref.current?.contains(event.target as Node)) setAt(null); };
+    const events = ["pointerdown", "keydown", "scroll", "resize"];
+    for (const name of events) window.addEventListener(name, close, true);
+    return () => { for (const name of events) window.removeEventListener(name, close, true); };
+  }, [at]);
+
+  function open(event: MouseEvent) {
+    // A long press on a phone also lands here, and needs the system's copy and paste menu.
+    if (!editor || !enabled || event.shiftKey || (event.nativeEvent as PointerEvent).pointerType === "touch") return;
+    event.preventDefault();
+    const { from, to } = editor.state.selection;
+    const pos = editor.view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+    if (pos !== undefined && (pos < from || pos > to)) editor.commands.setTextSelection(pos);
+    setAt({ left: Math.max(8, Math.min(event.clientX, innerWidth - 400)), top: event.clientY > 64 ? event.clientY - 54 : event.clientY + 14 });
+  }
+  return { at: enabled ? at : null, ref, open };
+}
+
+/** Names the browser tab, and the PDF file when printing. */
+function usePageTitle(title: string) {
+  useEffect(() => {
+    const normal = () => { document.title = `${title} · Docx`; };
+    const forFile = () => { document.title = title; };
+    normal();
+    window.addEventListener("beforeprint", forFile);
+    window.addEventListener("afterprint", normal);
+    return () => {
+      window.removeEventListener("beforeprint", forFile);
+      window.removeEventListener("afterprint", normal);
+      document.title = "Docx";
+    };
+  }, [title]);
 }
 
 function StatusLabel({ status }: { status: Status }) {

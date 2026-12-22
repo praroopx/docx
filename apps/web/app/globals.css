@@ -143,3 +143,25 @@ button:disabled{cursor:default;opacity:.45}
   .page{padding-top:28px}.page h1{font-size:30px}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important}*:not(.caret b){animation:none!important}}
+
+.tools-float{position:fixed;z-index:5;animation:rise .12s var(--ease)}
+.menu{position:fixed;inset:54px 18px auto auto;border:0;padding:6px;border-radius:12px;width:220px;background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line),0 24px 48px -20px rgba(20,32,27,.35)}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;text-align:left}.menu button:hover{background:var(--hover)}.menu .danger{color:var(--danger)}
+.sheet{margin:auto;border:0;border-radius:16px;padding:22px;width:min(420px,calc(100vw - 32px));color:var(--ink);box-shadow:0 32px 64px -24px rgba(20,32,27,.45)}
+.sheet::backdrop{background:rgba(20,32,27,.25)}.sheet[open]{animation:rise .16s var(--ease)}
+.sheet h3{font-size:18px;font-weight:600;letter-spacing:-.015em;margin-bottom:10px}.sheet p{color:var(--ink-2);line-height:1.55;overflow-wrap:anywhere}
+.sheet .row{justify-content:flex-end;padding:20px 0 0}.btn.primary.danger{background:var(--danger)}.btn.primary.danger:hover{background:#8f1d16}
+.shortcuts{padding:0;width:min(760px,calc(100vw - 32px));max-height:min(680px,calc(100dvh - 40px))}.shortcuts>div{padding:22px}
+.shortcuts h4{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 4px}.shortcuts dl div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}
+.shortcuts kbd{font:500 13px var(--font);color:var(--ink-2)}.shortcuts header{display:flex;justify-content:space-between;align-items:center}.shortcuts h3{margin:0}
+.columns{columns:2 280px;column-gap:36px}.columns section{break-inside:avoid;padding-top:16px}
+
+@page{margin:20mm}
+@media print{
+  .side,.bar,.tools-row,.tools-float,.toast,.caret,.menu,.sheet,.finder,nextjs-portal{display:none!important}
+  .app{display:block;height:auto}.main{display:block;overflow:visible}.surface{display:block}
+  .page{max-width:none;padding:0;font-size:12pt}.sel{background:none!important}
+  .page h1,.page h2,.page h3{break-after:avoid}.page li,.page blockquote,.page pre{break-inside:avoid}
+  /* Real characters instead of drawn dots, so the list survives being imported again. */
+  .page ul>li::marker{content:"•  "}
+}

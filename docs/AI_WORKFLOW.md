@@ -18,6 +18,7 @@
 | AI planned one-click demo users with no passwords | I asked for real accounts with JWT login. The demo buttons stayed for reviewers |
 | AI planned Postgres on the app host | I chose Neon, so the data does not depend on where the server runs |
 | A scheduled check that queried the database every 10 minutes | Changed to leave the database alone, because it would have kept Neon awake and used up its free hours |
+| The first toolbar floated over the page | Scrolled text showed around it. I spotted this and had it changed to a solid background |
 | Design guidance suggested constantly looping animations | Left out. They distract people who are writing |
 
 ## Bugs that checking caught
@@ -31,6 +32,7 @@ The code looked right in each of these cases. Running it showed otherwise.
 
 ## How correctness was checked
 
-- **17 automated tests** cover access for every role, two people typing at once, a viewer's edits being refused, removal while a document is open, saving across a restart, and good and bad imports.
+- **21 automated tests** cover access for every role, two people typing at once, a viewer's edits being refused, removal and deletion while a document is open, saving across a restart, and good and bad imports.
 - **Two users in separate browser sessions:** live edits, cursors, rename, role change, removal, and editing while the server was down.
+- **A PDF round trip:** a document saved as PDF and imported again kept its headings, lists and paragraphs.
 - **Type checks and a production build** from a clean copy.

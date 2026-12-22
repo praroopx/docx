@@ -33,10 +33,10 @@ export function createRealtime(store: Store, auth: Auth) {
 
   return {
     hocuspocus,
-    /** Cuts one person's live connections. Their browser asks for a new ticket and gets the new role, or none. */
-    dropUser(documentId: string, userId: string) {
+    /** Cuts live connections, for one person or everyone. Their browser asks for a new ticket and gets the new role, or none. */
+    drop(documentId: string, userId?: string) {
       for (const connection of hocuspocus.documents.get(documentId)?.getConnections() ?? []) {
-        if (connection.context.userId === userId) connection.close({ code: 4403, reason: "access-changed" });
+        if (!userId || connection.context.userId === userId) connection.close({ code: 4403, reason: "access-changed" });
       }
     },
     titleChanged(documentId: string, title: string) {

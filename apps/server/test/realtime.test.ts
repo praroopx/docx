@@ -72,6 +72,15 @@ test("a stranger cannot join, and a ticket only opens its own document", async (
   stranger.close(); reuse.close();
 });
 
+test("deleting a document cuts off everyone who has it open", async () => {
+  const id = await newDoc("editor");
+  const guest = openEditor(server.port, arjun, id);
+  await until(() => guest.provider.synced, "synced");
+  await maya.send("DELETE", `/api/docs/${id}`);
+  await until(() => guest.events.includes("closed:access-changed"), "guest cut off");
+  guest.close();
+});
+
 test("a rename reaches people who have the document open", async () => {
   const id = await newDoc("viewer");
   const viewer = openEditor(server.port, arjun, id);
